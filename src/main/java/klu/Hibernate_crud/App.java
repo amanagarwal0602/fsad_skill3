@@ -1,5 +1,9 @@
 package klu.Hibernate_crud;
 
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -7,6 +11,11 @@ import org.hibernate.cfg.Configuration;
 
 public class App {
     public static void main(String[] args) {
+        // ✅ TURN OFF HIBERNATE LOGS (JUL)
+        Logger.getLogger("org.hibernate").setLevel(Level.OFF);
+
+        
+    	
         System.out.println("Hello World!");
         
         Configuration config = new Configuration();
@@ -16,15 +25,19 @@ public class App {
         
         // ================= INSERT PART =================
         Session session = factory.getCurrentSession();
+        Transaction tx = session.beginTransaction();   // ✅ REQUIRED
+        
+        /*
         Transaction tx = session.beginTransaction();
 
         Employee existing = session.find(Employee.class, 3);
 
         Employee e = new Employee();
         // e.setID(3);  // ❌ commented because ID is AUTO GENERATED
-        e.setFn("Amit");
+        e.setID(5);
+        e.setFn("Aman");
         e.setLn("Agarwal");
-        e.setSal(1.25);
+        e.setSal(11.25);
         session.save(e);
         System.out.println("Record inserted");
 
@@ -34,23 +47,21 @@ public class App {
         }
 
         tx.commit();
-        session.close();
+        */
+        
+        // 3. Write HQL queries to retrieve all Employees sorted by fn:
+        // a. Ascending order
+        // b. Descending order
+        
+        String hqlasc = "From Employee e ORDER BY e.fn ASC"; // for descending DESC
+        List<Employee> empasc = session.createQuery(hqlasc, Employee.class).list();
 
-        // ================= DELETE PART =================
-//        Session session2 = factory.openSession();
-//        Transaction t2 = session2.beginTransaction();
-//        
-//        Employee e3 = session2.find(Employee.class, 2);
-//      
-//        if (e3 != null) {
-//            session2.delete(e3);
-//            System.out.println("Record Deleted successfully");
-//        } else {
-//            System.out.println("Record not found, so not deleted");
-//        }
-//        
-//        t2.commit();
-//        session2.close();
-       factory.close();
+        for (Employee emp : empasc)
+        {
+            System.out.println(emp.getID() + " " + emp.getFn() + " " + emp.getLn() + " " + emp.getSal());
+        }
+        
+        tx.commit();        // ✅ REQUIRED
+        session.close();
     }
 }
